@@ -1,0 +1,234 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Server-managed administrator identity record used for trusted RBAC checks.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["uid"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Registered Free Fire MAX player profile containing isolated PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "inGameName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "freeFireUid": { "type": "string", "minLength": 5, "maxLength": 20, "pattern": "^[0-9]+$" },
+        "teamName": { "type": "string", "maxLength": 60 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "language": { "type": "string", "enum": ["en", "bn"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "inGameName", "freeFireUid", "teamName", "phone", "language", "createdAt", "updatedAt"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Free Fire MAX tournament event metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "titleBn": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "descriptionBn": { "type": "string", "maxLength": 1000 },
+        "gameMode": { "type": "string", "enum": ["Solo", "Duo", "Squad", "Clash Squad"] },
+        "map": { "type": "string", "enum": ["Bermuda", "Purgatory", "Kalahari", "Alpine", "Nexterra"] },
+        "prizePool": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "entryFee": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "maxPlayers": { "type": "number" },
+        "matchDate": { "type": "string", "minLength": 4, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["open", "ongoing", "completed", "cancelled"] },
+        "rules": { "type": "string", "maxLength": 2000 },
+        "bannerKey": { "type": "string", "enum": ["bermuda", "purgatory", "kalahari", "arena"] },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "titleBn", "description", "descriptionBn", "gameMode", "map", "prizePool", "entryFee", "maxPlayers", "matchDate", "status", "rules", "bannerKey", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "Player tournament registration and approval status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "inGameName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "freeFireUid": { "type": "string", "minLength": 5, "maxLength": 20, "pattern": "^[0-9]+$" },
+        "teamName": { "type": "string", "maxLength": 60 },
+        "contactNote": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "assignedRoomId": { "type": "string", "maxLength": 128 },
+        "assignedRoomName": { "type": "string", "maxLength": 80 },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tournamentId", "tournamentTitle", "userId", "playerName", "inGameName", "freeFireUid", "teamName", "contactNote", "status", "assignedRoomId", "assignedRoomName", "adminNote", "createdAt", "updatedAt"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Public tournament room schedule metadata without private credentials.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "capacity": { "type": "number" },
+        "assignedCount": { "type": "number" },
+        "gameMode": { "type": "string", "enum": ["Solo", "Duo", "Squad", "Clash Squad"] },
+        "map": { "type": "string", "enum": ["Bermuda", "Purgatory", "Kalahari", "Alpine", "Nexterra"] },
+        "matchDateTime": { "type": "string", "minLength": 4, "maxLength": 60 },
+        "roomStatus": { "type": "string", "enum": ["scheduled", "lobby_open", "live", "completed", "cancelled"] },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tournamentId", "roomName", "capacity", "assignedCount", "gameMode", "map", "matchDateTime", "roomStatus", "isPublished", "createdAt", "updatedAt"]
+    },
+    "RoomCredential": {
+      "title": "RoomCredential",
+      "description": "Restricted vault holding private game room ID and password for assigned, approved players.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gameRoomId": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "gameRoomPassword": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "serverRegion": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "tournamentId", "gameRoomId", "gameRoomPassword", "serverRegion", "notes", "updatedAt"]
+    },
+    "RoomPlayer": {
+      "title": "RoomPlayer",
+      "description": "Assignment record binding an approved player to a specific tournament room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "registrationId": { "type": "string", "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "inGameName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "freeFireUid": { "type": "string", "minLength": 5, "maxLength": 20, "pattern": "^[0-9]+$" },
+        "teamName": { "type": "string", "maxLength": 60 },
+        "slotNumber": { "type": "number" },
+        "status": { "type": "string", "enum": ["assigned", "transferred", "removed"] },
+        "assignedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "roomId", "tournamentId", "userId", "registrationId", "playerName", "inGameName", "freeFireUid", "teamName", "slotNumber", "status", "assignedAt", "updatedAt"]
+    },
+    "MatchResult": {
+      "title": "MatchResult",
+      "description": "Published match result summary for a tournament room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "maxLength": 128 },
+        "roomName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "matchTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "winnerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "winnerIgn": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "kills": { "type": "number" },
+        "totalPoints": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 500 },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tournamentId", "roomId", "roomName", "matchTitle", "winnerName", "winnerIgn", "kills", "totalPoints", "summary", "publishedAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Aggregated player or squad leaderboard row.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "inGameName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "teamName": { "type": "string", "maxLength": 60 },
+        "matchesPlayed": { "type": "number" },
+        "wins": { "type": "number" },
+        "kills": { "type": "number" },
+        "points": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tournamentId", "playerName", "inGameName", "teamName", "matchesPlayed", "wins", "kills", "points", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Official bilingual tournament announcement.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "titleBn": { "type": "string", "maxLength": 140 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 2000 },
+        "bodyBn": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["general", "schedule", "rules", "results", "urgent"] },
+        "tournamentId": { "type": "string", "maxLength": 128 },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "titleBn", "body", "bodyBn", "category", "tournamentId", "pinned", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Trusted admin allowlist documents managed via console or Admin SDK."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private player profiles containing isolated PII."
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Public tournament catalog."
+    },
+    "/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/Registration" },
+      "description": "Player registration applications and approval states."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Public room schedule metadata without private IDs or passwords."
+    },
+    "/roomCredentials/{roomId}": {
+      "schema": { "$ref": "#/entities/RoomCredential" },
+      "description": "Protected room credential vault accessible only to admins or approved, assigned players once published."
+    },
+    "/roomPlayers/{assignmentId}": {
+      "schema": { "$ref": "#/entities/RoomPlayer" },
+      "description": "Player-to-room assignment records."
+    },
+    "/results/{resultId}": {
+      "schema": { "$ref": "#/entities/MatchResult" },
+      "description": "Published tournament match results."
+    },
+    "/leaderboards/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Tournament leaderboard standings."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Official bilingual announcements."
+    }
+  }
+}

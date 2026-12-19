@@ -1,0 +1,6 @@
+{
+  "name": "Bangla Tournament",
+  "description": "Online Free Fire MAX tournament platform for Bangladesh with Firebase Auth, Cloud Firestore, multi-room private credential protection, admin console, and live leaderboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

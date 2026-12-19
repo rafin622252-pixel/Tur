@@ -1,0 +1,13 @@
+{
+  "name": "bangla-tournament-functions",
+  "version": "1.0.0",
+  "description": "Cloud Functions for Bangla Tournament RBAC custom claims, atomic room transfers, and capacity integrity.",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.2",
+    "firebase-functions": "^6.1.0"
+  }
+}
