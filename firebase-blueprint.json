@@ -71,6 +71,7 @@
         "assignedRoomId": { "type": "string", "maxLength": 128 },
         "assignedRoomName": { "type": "string", "maxLength": 80 },
         "adminNote": { "type": "string", "maxLength": 300 },
+        "squadMembers": { "type": "array", "description": "Up to 4 squad players registered together (captain first)." },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },

@@ -264,6 +264,33 @@ export function PlayerPortal({
                     )}
                   </div>
 
+                  {reg.squadMembers && reg.squadMembers.length > 1 && (
+                    <div className="mt-4 pt-3 border-t border-slate-800/60">
+                      <div className="text-xs text-slate-400 mb-2">
+                        {language === 'bn' ? 'স্কোয়াড সদস্য' : 'Squad Roster'} · {reg.teamName || 'Squad'} ({reg.squadMembers.length})
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {reg.squadMembers.map((member, idx) => (
+                          <div
+                            key={`${reg.id}-m-${idx}`}
+                            className="bg-[#070A12] border border-slate-800/80 rounded-lg px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-white font-medium truncate">
+                                {idx + 1}. {member.inGameName}
+                                {idx === 0 ? ' (C)' : ''}
+                              </div>
+                              <div className="text-slate-400 truncate">{member.name}</div>
+                            </div>
+                            <span className="text-slate-300 font-mono tabular-nums shrink-0">
+                              {member.freeFireUid}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {reg.adminNote && (
                     <p className="text-xs text-slate-300 mt-3">
                       <span className="text-slate-500">Admin note: </span>

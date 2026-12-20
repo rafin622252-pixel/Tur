@@ -113,9 +113,19 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidSquadMemberMap(member) {
+      return member is map
+        && member.keys().hasAll(['name', 'inGameName', 'freeFireUid'])
+        && member.keys().hasOnly(['name', 'inGameName', 'freeFireUid'])
+        && isValidString(member.name, 1, 80)
+        && isValidString(member.inGameName, 2, 40)
+        && isValidString(member.freeFireUid, 5, 20)
+        && member.freeFireUid.matches('^[0-9]+$');
+    }
+
     function isValidRegistration(data, registrationId) {
       return data.keys().hasAll(['id', 'tournamentId', 'tournamentTitle', 'userId', 'playerName', 'inGameName', 'freeFireUid', 'teamName', 'contactNote', 'status', 'assignedRoomId', 'assignedRoomName', 'adminNote', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'tournamentId', 'tournamentTitle', 'userId', 'playerName', 'inGameName', 'freeFireUid', 'teamName', 'contactNote', 'status', 'assignedRoomId', 'assignedRoomName', 'adminNote', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'tournamentId', 'tournamentTitle', 'userId', 'playerName', 'inGameName', 'freeFireUid', 'teamName', 'contactNote', 'status', 'assignedRoomId', 'assignedRoomName', 'adminNote', 'squadMembers', 'createdAt', 'updatedAt'])
         && data.id == registrationId
         && isValidId(data.id)
         && isShortId(data.tournamentId)
@@ -131,6 +141,12 @@ service cloud.firestore {
         && isOptionalShortId(data.assignedRoomId)
         && isValidString(data.assignedRoomName, 0, 80)
         && isValidString(data.adminNote, 0, 300)
+        && (
+          !('squadMembers' in data) ||
+          (data.squadMembers is list
+            && data.squadMembers.size() <= 4
+            && (data.squadMembers.size() == 0 || isValidSquadMemberMap(data.squadMembers[0])))
+        )
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -329,7 +345,7 @@ service cloud.firestore {
           (isVerified()
             && existing().userId == request.auth.uid
             && existing().status == 'pending'
-            && incoming().diff(existing()).affectedKeys().hasOnly(['playerName', 'inGameName', 'freeFireUid', 'teamName', 'contactNote', 'updatedAt'])
+            && incoming().diff(existing()).affectedKeys().hasOnly(['playerName', 'inGameName', 'freeFireUid', 'teamName', 'contactNote', 'squadMembers', 'updatedAt'])
             && incoming().tournamentId == existing().tournamentId
             && incoming().userId == existing().userId
             && incoming().createdAt == existing().createdAt

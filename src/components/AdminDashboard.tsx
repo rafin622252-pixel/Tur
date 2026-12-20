@@ -1043,7 +1043,11 @@ export function AdminDashboard({
                         {reg.inGameName}{' '}
                         <span className="text-xs font-normal text-slate-400">
                           ({reg.playerName}
-                          {reg.teamName ? ` · ${reg.teamName}` : ''})
+                          {reg.teamName ? ` · ${reg.teamName}` : ''}
+                          {reg.squadMembers && reg.squadMembers.length > 1
+                            ? ` · ${reg.squadMembers.length} players`
+                            : ''}
+                          )
                         </span>
                       </h4>
                       {reg.assignedRoomName && (
@@ -1072,6 +1076,26 @@ export function AdminDashboard({
                       </button>
                     </div>
                   </div>
+
+                  {reg.squadMembers && reg.squadMembers.length > 1 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-slate-800/70">
+                      {reg.squadMembers.map((member, idx) => (
+                        <div
+                          key={`${reg.id}-adm-${idx}`}
+                          className="bg-[#070A12] border border-slate-800/80 rounded-lg px-3 py-2 text-xs"
+                        >
+                          <div className="text-white font-medium truncate">
+                            {idx + 1}. {member.inGameName}
+                            {idx === 0 ? ' (C)' : ''}
+                          </div>
+                          <div className="text-slate-400 truncate">{member.name}</div>
+                          <div className="text-blue-300 font-mono tabular-nums mt-0.5">
+                            UID {member.freeFireUid}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-800/80">
                     <input

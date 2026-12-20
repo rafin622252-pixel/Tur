@@ -7,6 +7,7 @@ import {
   type Language,
   type Registration,
   type Room,
+  type SquadMember,
   type Tournament,
   type TournamentStatus,
   type UserProfile,
@@ -51,9 +52,16 @@ export function TournamentsView({
   const [joiningTournament, setJoiningTournament] = useState<Tournament | null>(null);
   const [scheduleTournament, setScheduleTournament] = useState<Tournament | null>(null);
 
+  const [entryMode, setEntryMode] = useState<'solo' | 'squad'>('squad');
   const [playerName, setPlayerName] = useState('');
   const [inGameName, setInGameName] = useState('');
   const [freeFireUid, setFreeFireUid] = useState('');
+  const [squadMembers, setSquadMembers] = useState<SquadMember[]>([
+    { name: '', inGameName: '', freeFireUid: '' },
+    { name: '', inGameName: '', freeFireUid: '' },
+    { name: '', inGameName: '', freeFireUid: '' },
+    { name: '', inGameName: '', freeFireUid: '' },
+  ]);
   const [teamName, setTeamName] = useState('');
   const [contactNote, setContactNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -94,12 +102,32 @@ export function TournamentsView({
       onRequireSignIn();
       return;
     }
-    setPlayerName(profile?.displayName || user.displayName || '');
-    setInGameName(profile?.inGameName || '');
-    setFreeFireUid(profile?.freeFireUid || '');
+    const captainName = profile?.displayName || user.displayName || '';
+    const captainIgn = profile?.inGameName || '';
+    const captainUid = profile?.freeFireUid || '';
+    setPlayerName(captainName);
+    setInGameName(captainIgn);
+    setFreeFireUid(captainUid);
+    setSquadMembers([
+      { name: captainName, inGameName: captainIgn, freeFireUid: captainUid },
+      { name: '', inGameName: '', freeFireUid: '' },
+      { name: '', inGameName: '', freeFireUid: '' },
+      { name: '', inGameName: '', freeFireUid: '' },
+    ]);
+    setEntryMode(item.gameMode === 'Squad' ? 'squad' : 'solo');
     setTeamName(profile?.teamName || '');
     setContactNote('');
     setJoiningTournament(item);
+  }
+
+  function updateSquadMember(index: number, field: keyof SquadMember, value: string) {
+    setSquadMembers((prev) =>
+      prev.map((member, i) =>
+        i === index
+          ? { ...member, [field]: field === 'freeFireUid' ? value.replace(/\D/g, '') : value }
+          : member,
+      ),
+    );
   }
 
   async function handleJoinSubmit(e: React.FormEvent) {
@@ -108,18 +136,23 @@ export function TournamentsView({
     setSubmitting(true);
     try {
       const created = await createRegistration(joiningTournament, user.uid, {
-        playerName,
-        inGameName,
-        freeFireUid,
+        playerName: entryMode === 'squad' ? squadMembers[0].name : playerName,
+        inGameName: entryMode === 'squad' ? squadMembers[0].inGameName : inGameName,
+        freeFireUid: entryMode === 'squad' ? squadMembers[0].freeFireUid : freeFireUid,
         teamName,
         contactNote,
+        squadMembers: entryMode === 'squad' ? squadMembers : undefined,
       });
       onRegistered(created);
       onNotify(
         'success',
         language === 'bn'
-          ? 'রেজিস্ট্রেশন জমা হয়েছে! অনুমোদনের পর My Rooms অংশে রুম তথ্য পাবেন।'
-          : 'Registration submitted. Track approval and room assignment in My Rooms.',
+          ? entryMode === 'squad'
+            ? '৪ জন প্লেয়ারের স্কোয়াড রেজিস্ট্রেশন জমা হয়েছে!'
+            : 'রেজিস্ট্রেশন জমা হয়েছে! অনুমোদনের পর My Rooms অংশে রুম তথ্য পাবেন।'
+          : entryMode === 'squad'
+            ? '4-player squad registration submitted. Track approval in My Rooms.'
+            : 'Registration submitted. Track approval and room assignment in My Rooms.',
       );
       setJoiningTournament(null);
     } catch (err) {
@@ -312,10 +345,14 @@ export function TournamentsView({
         </div>
       )}
 
-      {/* Join Tournament Modal */}
+      {/* Join Tournament Modal (1 Player or 4-Player Squad) */}
       {joiningTournament && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md bg-[#0F1629] border border-slate-700/70 rounded-xl p-6">
+          <div
+            className={`w-full ${
+              entryMode === 'squad' ? 'max-w-2xl' : 'max-w-md'
+            } max-h-[90vh] overflow-y-auto bg-[#0F1629] border border-slate-700/70 rounded-xl p-6`}
+          >
             <div className="flex items-start justify-between gap-4 mb-5">
               <div>
                 <h3 className="text-lg font-semibold text-white">{t.tournaments.join}</h3>
@@ -331,58 +368,161 @@ export function TournamentsView({
               </button>
             </div>
 
+            {/* Entry Mode Selector */}
+            <div className="grid grid-cols-2 gap-1 p-1 bg-[#070A12] border border-slate-800/80 rounded-lg mb-5">
+              <button
+                type="button"
+                onClick={() => setEntryMode('solo')}
+                className={`py-2 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  entryMode === 'solo'
+                    ? 'bg-[#1E2947] text-white'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {language === 'bn' ? '১ জন প্লেয়ার' : '1 Player (Solo)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setEntryMode('squad')}
+                className={`py-2 px-3 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  entryMode === 'squad'
+                    ? 'bg-[#1E2947] text-white'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {language === 'bn' ? '৪ জন (স্কোয়াড)' : '4 Players (Squad)'}
+              </button>
+            </div>
+
             <form onSubmit={handleJoinSubmit} className="space-y-4">
+              {entryMode === 'squad' ? (
+                <>
+                  <div>
+                    <label className="block text-xs text-slate-300 mb-1.5">
+                      {language === 'bn' ? 'স্কোয়াড / টিমের নাম *' : 'Squad / Team Name *'}
+                    </label>
+                    <input
+                      required
+                      maxLength={60}
+                      value={teamName}
+                      onChange={(e) => setTeamName(e.target.value)}
+                      placeholder="e.g. Bengal Wolves"
+                      className="w-full px-3 py-2 text-sm bg-[#070A12] border border-slate-700/70 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                    />
+                  </div>
+
+                  <div className="space-y-3">
+                    {squadMembers.map((member, index) => (
+                      <div
+                        key={index}
+                        className="p-3.5 bg-[#070A12] border border-slate-800/80 rounded-lg space-y-2.5"
+                      >
+                        <div className="text-xs font-medium text-blue-300">
+                          {index === 0
+                            ? language === 'bn'
+                              ? 'প্লেয়ার ১ (ক্যাপ্টেন)'
+                              : 'Player 1 (Captain)'
+                            : language === 'bn'
+                              ? `প্লেয়ার ${index + 1}`
+                              : `Player ${index + 1}`}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          <input
+                            required
+                            maxLength={80}
+                            value={member.name}
+                            onChange={(e) => updateSquadMember(index, 'name', e.target.value)}
+                            placeholder={language === 'bn' ? 'পূর্ণ নাম *' : 'Full Name *'}
+                            className="px-3 py-2 text-sm bg-[#0F1629] border border-slate-700/70 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                          />
+                          <input
+                            required
+                            minLength={2}
+                            maxLength={40}
+                            value={member.inGameName}
+                            onChange={(e) => updateSquadMember(index, 'inGameName', e.target.value)}
+                            placeholder={language === 'bn' ? 'ইন-গেম নাম (IGN) *' : 'In-Game Name *'}
+                            className="px-3 py-2 text-sm bg-[#0F1629] border border-slate-700/70 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                          />
+                          <input
+                            required
+                            inputMode="numeric"
+                            minLength={5}
+                            maxLength={20}
+                            value={member.freeFireUid}
+                            onChange={(e) => updateSquadMember(index, 'freeFireUid', e.target.value)}
+                            placeholder={language === 'bn' ? 'ফ্রি ফায়ার UID *' : 'Free Fire UID *'}
+                            className="px-3 py-2 text-sm bg-[#0F1629] border border-slate-700/70 rounded-lg text-white font-mono tabular-nums focus:outline-none focus:border-blue-500"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <label className="block text-xs text-slate-300 mb-1.5">
+                      {t.myRooms.displayName} *
+                    </label>
+                    <input
+                      required
+                      maxLength={80}
+                      value={playerName}
+                      onChange={(e) => setPlayerName(e.target.value)}
+                      className="w-full px-3 py-2 text-sm bg-[#070A12] border border-slate-700/70 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs text-slate-300 mb-1.5">
+                        {t.myRooms.ign} *
+                      </label>
+                      <input
+                        required
+                        minLength={2}
+                        maxLength={40}
+                        value={inGameName}
+                        onChange={(e) => setInGameName(e.target.value)}
+                        placeholder="BDxPLAYER"
+                        className="w-full px-3 py-2 text-sm bg-[#070A12] border border-slate-700/70 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-slate-300 mb-1.5">
+                        {t.myRooms.ffUid} *
+                      </label>
+                      <input
+                        required
+                        inputMode="numeric"
+                        minLength={5}
+                        maxLength={20}
+                        value={freeFireUid}
+                        onChange={(e) => setFreeFireUid(e.target.value.replace(/\D/g, ''))}
+                        placeholder="123456789"
+                        className="w-full px-3 py-2 text-sm bg-[#070A12] border border-slate-700/70 rounded-lg text-white font-mono tabular-nums focus:outline-none focus:border-blue-500"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-300 mb-1.5">
+                      {t.myRooms.teamName}
+                    </label>
+                    <input
+                      maxLength={60}
+                      value={teamName}
+                      onChange={(e) => setTeamName(e.target.value)}
+                      placeholder="Optional for Solo"
+                      className="w-full px-3 py-2 text-sm bg-[#070A12] border border-slate-700/70 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                    />
+                  </div>
+                </>
+              )}
+
               <div>
                 <label className="block text-xs text-slate-300 mb-1.5">
-                  {t.myRooms.displayName} *
+                  {language === 'bn' ? 'অ্যাডমিনের জন্য নোট' : 'Note for Admin'}
                 </label>
-                <input
-                  required
-                  maxLength={80}
-                  value={playerName}
-                  onChange={(e) => setPlayerName(e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-[#070A12] border border-slate-700/70 rounded-lg text-white focus:outline-none focus:border-blue-500"
-                />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs text-slate-300 mb-1.5">{t.myRooms.ign} *</label>
-                  <input
-                    required
-                    minLength={2}
-                    maxLength={40}
-                    value={inGameName}
-                    onChange={(e) => setInGameName(e.target.value)}
-                    placeholder="BDxPLAYER"
-                    className="w-full px-3 py-2 text-sm bg-[#070A12] border border-slate-700/70 rounded-lg text-white focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-slate-300 mb-1.5">{t.myRooms.ffUid} *</label>
-                  <input
-                    required
-                    inputMode="numeric"
-                    minLength={5}
-                    maxLength={20}
-                    value={freeFireUid}
-                    onChange={(e) => setFreeFireUid(e.target.value.replace(/\D/g, ''))}
-                    placeholder="123456789"
-                    className="w-full px-3 py-2 text-sm bg-[#070A12] border border-slate-700/70 rounded-lg text-white font-mono tabular-nums focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs text-slate-300 mb-1.5">{t.myRooms.teamName}</label>
-                <input
-                  maxLength={60}
-                  value={teamName}
-                  onChange={(e) => setTeamName(e.target.value)}
-                  placeholder="Optional for Solo"
-                  className="w-full px-3 py-2 text-sm bg-[#070A12] border border-slate-700/70 rounded-lg text-white focus:outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-slate-300 mb-1.5">Note for Admin</label>
                 <input
                   maxLength={120}
                   value={contactNote}
@@ -405,7 +545,13 @@ export function TournamentsView({
                   disabled={submitting}
                   className="px-5 py-2 text-sm font-semibold text-white arena-gradient-btn rounded-lg disabled:opacity-50 cursor-pointer"
                 >
-                  {submitting ? t.common.loading : t.tournaments.join}
+                  {submitting
+                    ? t.common.loading
+                    : entryMode === 'squad'
+                      ? language === 'bn'
+                        ? 'স্কোয়াড রেজিস্টার করুন'
+                        : 'Register Squad (4)'
+                      : t.tournaments.join}
                 </button>
               </div>
             </form>

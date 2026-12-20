@@ -29,6 +29,7 @@ import {
   type RoomCredential,
   type RoomPlayer,
   type RoomStatus,
+  type SquadMember,
   type Tournament,
   type TournamentStatus,
   type UserProfile,
@@ -240,38 +241,70 @@ export async function createRegistration(
     freeFireUid: string;
     teamName: string;
     contactNote: string;
+    squadMembers?: SquadMember[];
   },
 ): Promise<Registration> {
   const id = `${tournament.id}_${userId}`;
-  const playerName = clamp(input.playerName, VALIDATION_LIMITS.displayName.max);
-  const inGameName = clamp(input.inGameName, VALIDATION_LIMITS.inGameName.max);
-  const freeFireUid = input.freeFireUid.replace(/\D/g, '').slice(0, VALIDATION_LIMITS.freeFireUid.max);
   const teamName = clamp(input.teamName, VALIDATION_LIMITS.teamName.max);
   const contactNote = clamp(input.contactNote, 120);
+
+  let normalizedMembers: SquadMember[] = [];
+  if (input.squadMembers && input.squadMembers.length > 0) {
+    if (input.squadMembers.length > 4) {
+      throw new Error('A squad can contain at most 4 players.');
+    }
+    const seenUids = new Set<string>();
+    normalizedMembers = input.squadMembers.map((member, index) => {
+      const name = clamp(member.name, VALIDATION_LIMITS.displayName.max);
+      const ign = clamp(member.inGameName, VALIDATION_LIMITS.inGameName.max);
+      const ffUid = member.freeFireUid.replace(/\D/g, '').slice(0, VALIDATION_LIMITS.freeFireUid.max);
+      if (!name) throw new Error(`Player ${index + 1} full name is required.`);
+      if (ign.length < 2) throw new Error(`Player ${index + 1} In-Game Name must be at least 2 characters.`);
+      if (ffUid.length < 5) throw new Error(`Player ${index + 1} Free Fire MAX UID must be 5 to 20 digits.`);
+      if (seenUids.has(ffUid)) throw new Error(`Duplicate Free Fire UID detected for Player ${index + 1}.`);
+      seenUids.add(ffUid);
+      return { name, inGameName: ign, freeFireUid: ffUid };
+    });
+  }
+
+  const playerName = normalizedMembers[0]?.name ?? clamp(input.playerName, VALIDATION_LIMITS.displayName.max);
+  const inGameName = normalizedMembers[0]?.inGameName ?? clamp(input.inGameName, VALIDATION_LIMITS.inGameName.max);
+  const freeFireUid =
+    normalizedMembers[0]?.freeFireUid ??
+    input.freeFireUid.replace(/\D/g, '').slice(0, VALIDATION_LIMITS.freeFireUid.max);
 
   if (!playerName) throw new Error('Player name is required.');
   if (inGameName.length < 2) throw new Error('In-Game Name must be at least 2 characters.');
   if (freeFireUid.length < 5) throw new Error('Enter a valid numeric Free Fire MAX UID.');
+  if (normalizedMembers.length > 1 && !teamName) {
+    throw new Error('Squad / Team Name is required for 4-player registration.');
+  }
+
+  const payload: Record<string, unknown> = {
+    id,
+    tournamentId: tournament.id,
+    tournamentTitle: clamp(tournament.title, 120),
+    userId,
+    playerName,
+    inGameName,
+    freeFireUid,
+    teamName,
+    contactNote,
+    status: 'pending',
+    assignedRoomId: '',
+    assignedRoomName: '',
+    adminNote: '',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  if (normalizedMembers.length > 0) {
+    payload.squadMembers = normalizedMembers;
+  }
 
   try {
     const ref = doc(db, 'registrations', id);
-    await setDoc(ref, {
-      id,
-      tournamentId: tournament.id,
-      tournamentTitle: clamp(tournament.title, 120),
-      userId,
-      playerName,
-      inGameName,
-      freeFireUid,
-      teamName,
-      contactNote,
-      status: 'pending',
-      assignedRoomId: '',
-      assignedRoomName: '',
-      adminNote: '',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+    await setDoc(ref, payload);
     const fresh = await getDoc(ref);
     return fresh.data() as Registration;
   } catch (error) {

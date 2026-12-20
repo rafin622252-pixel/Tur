@@ -67,6 +67,12 @@ export interface Tournament {
   updatedAt?: Timestamp | null;
 }
 
+export interface SquadMember {
+  name: string;
+  inGameName: string;
+  freeFireUid: string;
+}
+
 export interface Registration {
   id: string;
   tournamentId: string;
@@ -81,6 +87,7 @@ export interface Registration {
   assignedRoomId: string;
   assignedRoomName: string;
   adminNote: string;
+  squadMembers?: SquadMember[];
   createdAt?: Timestamp | null;
   updatedAt?: Timestamp | null;
 }
